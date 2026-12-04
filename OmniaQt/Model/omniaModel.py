@@ -249,6 +249,8 @@ class OmniaModel(QtCore.QAbstractTableModel):
             datain.append([None for h in headerdata])
         self.arraydata  = datain
         self.headerdata = headerdata 
+        # text shown for a column, by field name; a column without one shows its field name
+        self.headersDescription = {}
         flags=[]      
         flags.append(QtCore.Qt.ItemIsSelectable)
         flags.append(QtCore.Qt.ItemIsEnabled)
@@ -343,7 +345,9 @@ class OmniaModel(QtCore.QAbstractTableModel):
 
     def headerData(self, col, orientation, role):
         if orientation == QtCore.Qt.Horizontal :
-            if role == QtCore.Qt.DisplayRole or role==111:
+            if role == QtCore.Qt.DisplayRole:
+                return self.headersDescription.get(self.headerdata[col], self.headerdata[col])
+            if role == 111:   # the field name, for the column filter
                 return self.headerdata[col]         
         return
 
