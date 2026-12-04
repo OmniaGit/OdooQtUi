@@ -18,6 +18,7 @@ library, and a customer could not change it at all. Here they are named once:
     background     behind a window
     surface        a dialog, a form, a field
     text / muted   what is written on a surface, and what is written faintly
+    disabled       what is written on a control that cannot be used now
     border         the line around a box
     field_border   the line under an editable field
     required       a field the server will refuse without
@@ -61,6 +62,7 @@ DEFAULT = {
     'surface': '#ffffff',
     'text': '#111827',
     'muted': '#6b7280',
+    'disabled': '#9ca3af',
     'border': '#d1d5db',
     'field_border': '#cfcfcf',
     'required': '#d2d2ff',
@@ -75,6 +77,7 @@ DEFAULT = {
 #: long sheet here would be mostly a lie about what is on the screen.
 STYLESHEET = """
 QWidget { color: $text; }
+QWidget:disabled { color: $disabled; }
 QDialog, QMainWindow { background-color: $background; }
 QToolTip { background-color: $surface; color: $text; border: 1px solid $border; }
 QTreeView, QTableWidget, QListWidget { alternate-background-color: $selection;
