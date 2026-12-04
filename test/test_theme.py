@@ -100,6 +100,15 @@ class Stylesheets(unittest.TestCase):
         self.assertIn('{', theme.stylesheet())
         self.assertNotIn('$', theme.stylesheet())
 
+    def test_a_disabled_control_is_written_in_its_own_colour(self):
+        # `QWidget { color: $text; }` alone paints every state the same: a
+        # disabled button looked like one that works (2026-12-04, CoreBom's
+        # Mapping dialog on Windows 11).
+        self.assertIn('QWidget:disabled { color: %s; }' % theme.DEFAULT['disabled'],
+                      theme.stylesheet())
+        theme.load({'disabled': '#aaaaaa'})
+        self.assertIn('QWidget:disabled { color: #aaaaaa; }', theme.stylesheet())
+
     def test_a_name_nobody_defined_is_left_as_it_is(self):
         self.assertEqual(theme.style('a { color: $nothing; }'),
                          'a { color: $nothing; }')
