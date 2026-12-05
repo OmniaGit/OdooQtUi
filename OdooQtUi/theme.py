@@ -24,6 +24,11 @@ library, and a customer could not change it at all. Here they are named once:
     danger / ok    a refusal and an agreement
     accent         the one thing on a form that should catch the eye
     selection      the row the user is on
+    popup_*        the message dialog (AdvancedErrorPopUP): its banner by kind
+                   (popup_error, popup_warning, popup_info, popup_other), the
+                   text on the banner (popup_on_banner), the box of the detail
+                   and the buttons (popup_surface) and the text in that box
+                   (popup_text); an empty colour sets nothing, Qt's own stays
 
 Three ways to change them, in the order they are read:
 
@@ -68,6 +73,15 @@ DEFAULT = {
     'ok': '#2e7d32',
     'accent': '#00a09d',
     'selection': '#ddedf0',
+    # The message dialog, as OmniaSolutions and CoreBom have always shown it.
+    # Empty: no colour of its own, the one of the Qt style is used.
+    'popup_error': '#f44336',
+    'popup_warning': '#ffb600',
+    'popup_info': '#5bd3ff',
+    'popup_other': 'white',
+    'popup_on_banner': '',
+    'popup_surface': 'white',
+    'popup_text': '',
 }
 
 #: What the application gets when nobody has styled a widget by hand. Short on
@@ -151,6 +165,29 @@ def style(template):
     they are meant literally.
     """
     return Template(template).safe_substitute(_palette)
+
+
+def popupStyleSheets(mess_type):
+    """The stylesheets of the message dialog for a kind of message.
+
+    :mess_type ERROR, WARNING, INFO, any case; anything else is popup_other.
+    :return {'dialog': the banner, 'surface': the detail box and the buttons}
+
+    A colour left empty is not written, so the widget keeps the one of the Qt
+    style: an application with a dark theme leaves the text to the palette, or
+    names `palette(text)` itself.
+    """
+    kind = (mess_type or '').upper()
+    banner = colour({'ERROR': 'popup_error',
+                     'WARNING': 'popup_warning',
+                     'INFO': 'popup_info'}.get(kind, 'popup_other'))
+    dialog = 'background-color:%r;' % (banner)
+    if colour('popup_on_banner'):
+        dialog += ' color: %s;' % colour('popup_on_banner')
+    surface = 'background-color:%s;' % colour('popup_surface')
+    if colour('popup_text'):
+        surface += ' color: %s;' % colour('popup_text')
+    return {'dialog': dialog, 'surface': surface}
 
 
 def stylesheet():

@@ -26,6 +26,7 @@ from PySide6 import QtCore
 from PySide6 import QtWidgets
 #
 import OdooQtUi
+from OdooQtUi import theme
 #
 from OdooQtUi.utils_odoo_conn import constants
 from OdooQtUi.utils_odoo_conn import utils
@@ -268,6 +269,8 @@ class AdvancedErrorPopUP(QtWidgets.QDialog):
         milliseconds, unless the user opens More or copies the message first.
         Ignored for an ERROR."""
         QtWidgets.QDialog.__init__(self, parent)
+        # The colours come from the theme, so an application can have its own.
+        styles = theme.popupStyleSheets(mess_type)
         self.mainLayout = QtWidgets.QVBoxLayout(self)
         top_widget = QtWidgets.QWidget()
         hlay = QtWidgets.QHBoxLayout(top_widget)
@@ -291,7 +294,7 @@ class AdvancedErrorPopUP(QtWidgets.QDialog):
         if self._has_more:
             hlay.addStretch(1)
             hlay.addWidget(more_button)
-            more_button.setStyleSheet('background-color:white;')
+            more_button.setStyleSheet(styles['surface'])
             messageShortError.setText(messageBody[:SHORT_TEXT_LIMIT] + '...')
             # Only beside More: a message short enough to be read whole is
             # copied with Ctrl+C, and a button for it would be noise.
@@ -304,7 +307,7 @@ class AdvancedErrorPopUP(QtWidgets.QDialog):
                 # with no icon theme, the button says what it does instead.
                 copy_button.setText('Copy')
             copy_button.setToolTip('Copy the whole message (Ctrl+C)')
-            copy_button.setStyleSheet('background-color:white;')
+            copy_button.setStyleSheet(styles['surface'])
             copy_button.clicked.connect(self.copyMessage)
             hlay.addWidget(copy_button)
         else:
@@ -323,18 +326,11 @@ class AdvancedErrorPopUP(QtWidgets.QDialog):
         self.mainLayout.addWidget(self.lineEdit)
         self.mainLayout.addWidget(closeButton)
         self.setLayout(self.mainLayout)
-        color = 'white'
         mess_type = mess_type.upper()
-        if mess_type == 'ERROR':
-            color = '#f44336'
-        elif mess_type == 'WARNING':
-            color = '#ffb600'
-        elif mess_type == 'INFO':
-            color = '#5bd3ff'
         self.setWindowTitle("%s !!" % (mess_type.capitalize()))
-        self.setStyleSheet('background-color:%r;' % (color))
-        self.lineEdit.setStyleSheet('background-color:white;')
-        closeButton.setStyleSheet('background-color:white;')
+        self.setStyleSheet(styles['dialog'])
+        self.lineEdit.setStyleSheet(styles['surface'])
+        closeButton.setStyleSheet(styles['surface'])
         messageShortError.setStyleSheet('font-weight: bold; padding: 12px;')
         self.setMinimumWidth(450)
         self.setMaximumSize(1200, 250)
