@@ -294,7 +294,7 @@ class AdvancedErrorPopUP(QtWidgets.QDialog):
         if self._has_more:
             hlay.addStretch(1)
             hlay.addWidget(more_button)
-            more_button.setStyleSheet(styles['surface'])
+            more_button.setStyleSheet(styles['button'])
             messageShortError.setText(messageBody[:SHORT_TEXT_LIMIT] + '...')
             # Only beside More: a message short enough to be read whole is
             # copied with Ctrl+C, and a button for it would be noise.
@@ -307,7 +307,7 @@ class AdvancedErrorPopUP(QtWidgets.QDialog):
                 # with no icon theme, the button says what it does instead.
                 copy_button.setText('Copy')
             copy_button.setToolTip('Copy the whole message (Ctrl+C)')
-            copy_button.setStyleSheet(styles['surface'])
+            copy_button.setStyleSheet(styles['button'])
             copy_button.clicked.connect(self.copyMessage)
             hlay.addWidget(copy_button)
         else:
@@ -330,7 +330,7 @@ class AdvancedErrorPopUP(QtWidgets.QDialog):
         self.setWindowTitle("%s !!" % (mess_type.capitalize()))
         self.setStyleSheet(styles['dialog'])
         self.lineEdit.setStyleSheet(styles['surface'])
-        closeButton.setStyleSheet(styles['surface'])
+        closeButton.setStyleSheet(styles['button'])
         messageShortError.setStyleSheet('font-weight: bold; padding: 12px;')
         self.setMinimumWidth(450)
         self.setMaximumSize(1200, 250)

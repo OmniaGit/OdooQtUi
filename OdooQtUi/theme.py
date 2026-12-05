@@ -28,7 +28,8 @@ library, and a customer could not change it at all. Here they are named once:
                    (popup_error, popup_warning, popup_info, popup_other), the
                    text on the banner (popup_on_banner), the box of the detail
                    and the buttons (popup_surface) and the text in that box
-                   (popup_text); an empty colour sets nothing, Qt's own stays
+                   (popup_text), the buttons when they differ (popup_button,
+                   popup_button_text); an empty colour sets nothing
 
 Three ways to change them, in the order they are read:
 
@@ -82,6 +83,8 @@ DEFAULT = {
     'popup_on_banner': '',
     'popup_surface': 'white',
     'popup_text': '',
+    'popup_button': '',         # empty: the buttons are popup_surface
+    'popup_button_text': '',    # empty: the buttons are popup_text
 }
 
 #: What the application gets when nobody has styled a widget by hand. Short on
@@ -171,7 +174,9 @@ def popupStyleSheets(mess_type):
     """The stylesheets of the message dialog for a kind of message.
 
     :mess_type ERROR, WARNING, INFO, any case; anything else is popup_other.
-    :return {'dialog': the banner, 'surface': the detail box and the buttons}
+    :return {'dialog': the banner, 'surface': the detail box,
+             'button': the buttons, the detail box's colours unless the
+             palette names popup_button or popup_button_text}
 
     A colour left empty is not written, so the widget keeps the one of the Qt
     style: an application with a dark theme leaves the text to the palette, or
@@ -184,10 +189,15 @@ def popupStyleSheets(mess_type):
     dialog = 'background-color:%r;' % (banner)
     if colour('popup_on_banner'):
         dialog += ' color: %s;' % colour('popup_on_banner')
-    surface = 'background-color:%s;' % colour('popup_surface')
-    if colour('popup_text'):
-        surface += ' color: %s;' % colour('popup_text')
-    return {'dialog': dialog, 'surface': surface}
+    def box(background, text):
+        sheet = 'background-color:%s;' % background
+        if text:
+            sheet += ' color: %s;' % text
+        return sheet
+    return {'dialog': dialog,
+            'surface': box(colour('popup_surface'), colour('popup_text')),
+            'button': box(colour('popup_button', colour('popup_surface')),
+                          colour('popup_button_text', colour('popup_text')))}
 
 
 def stylesheet():
