@@ -114,6 +114,38 @@ class Stylesheets(unittest.TestCase):
                          'a { color: $nothing; }')
 
 
+class PopupColours(unittest.TestCase):
+    """The message dialog (AdvancedErrorPopUP) takes its colours from here."""
+
+    def setUp(self):
+        theme.reset()
+
+    tearDown = setUp
+
+    def test_the_default_is_the_look_it_always_had(self):
+        # the stylesheets AdvancedErrorPopUP wrote by hand before the theme
+        for kind, banner in (('error', '#f44336'), ('WARNING', '#ffb600'),
+                             ('info', '#5bd3ff'), ('question', 'white')):
+            sheets = theme.popupStyleSheets(kind)
+            self.assertEqual(sheets['dialog'], 'background-color:%r;' % banner)
+            self.assertEqual(sheets['surface'], 'background-color:white;')
+            self.assertEqual(sheets['button'], 'background-color:white;')
+
+    def test_an_application_gives_its_own(self):
+        theme.load({'popup_error': '#aa0000', 'popup_on_banner': 'black',
+                    'popup_surface': 'palette(base)', 'popup_text': 'palette(text)'})
+        sheets = theme.popupStyleSheets('ERROR')
+        self.assertEqual(sheets['dialog'], "background-color:'#aa0000'; color: black;")
+        self.assertEqual(sheets['surface'], 'background-color:palette(base); color: palette(text);')
+        # no colours of their own: the buttons are the detail box
+        self.assertEqual(sheets['button'], sheets['surface'])
+        theme.load({'popup_button': 'palette(button)', 'popup_button_text': 'palette(button-text)'})
+        self.assertEqual(theme.popupStyleSheets('ERROR')['button'],
+                         'background-color:palette(button); color: palette(button-text);')
+        # the kinds it did not name keep theirs
+        self.assertIn('#ffb600', theme.popupStyleSheets('warning')['dialog'])
+
+
 class Constants(unittest.TestCase):
     """The stylesheets the widgets read, resolved against the palette."""
 
