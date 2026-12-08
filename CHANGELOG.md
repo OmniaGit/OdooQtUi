@@ -24,6 +24,9 @@ First release of the PySide6 / Odoo 19 generation of the library.
 - `auto_close_msecs` on `popInfo`, `popWarning`, `popMessage` and
   `AdvancedErrorPopUP`: an info or a warning closes by itself after that many
   milliseconds (0, the default, waits for Close); an error always waits.
+- `utilsUi.setReportAction(action, label)`: the error dialogs get a button
+  that hands the whole error, as plain text, to the application's action (to
+  report it to its support, say); no action, no button.
 - Many2one fields search the server as the user types (`name_search` with the
   field's domain and context, 8 proposals).
 - `tools/make_screenshots.py` takes the README screenshots again.
