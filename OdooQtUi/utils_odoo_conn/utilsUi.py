@@ -255,6 +255,30 @@ def getIconPath(iconName):
 #: The message types that may close by themselves; an error always waits for Close.
 AUTO_CLOSE_TYPES = ('INFO', 'WARNING')
 
+#: The application's "send a report" action for its errors: (label, callable),
+#: or None. See setReportAction.
+_reportAction = None
+
+
+def setReportAction(action, label='Send report'):
+    """Give the error dialogs of the application a button that reports the error.
+
+    :action a callable that takes the error as plain text (the header, then the
+            detail) and returns at once, as when it starts another program; an
+            exception it raises is shown to the user. None removes the button.
+    :label  the button's text
+
+    Only an ERROR gets the button. OdooQtUi itself sends nothing anywhere: what
+    a report is, and where it goes, is the application's.
+    """
+    global _reportAction
+    _reportAction = (label, action) if action is not None else None
+
+
+def reportAction():
+    """(label, callable) set by setReportAction, or None."""
+    return _reportAction
+
 
 class AdvancedErrorPopUP(QtWidgets.QDialog):
 
@@ -322,9 +346,21 @@ class AdvancedErrorPopUP(QtWidgets.QDialog):
         closeButton = QtWidgets.QPushButton("Close")
         closeButton.clicked.connect(self.close)
         closeButton.setFocus()
+        self.reportButton = None
+        report = reportAction()
+        if report is not None and mess_type.upper() == 'ERROR':
+            self.reportButton = QtWidgets.QPushButton(report[0])
+            self.reportButton.setStyleSheet(styles['button'])
+            self.reportButton.clicked.connect(self.sendReport)
         self.mainLayout.addWidget(top_widget)
         self.mainLayout.addWidget(self.lineEdit)
-        self.mainLayout.addWidget(closeButton)
+        if self.reportButton is not None:
+            buttons = QtWidgets.QHBoxLayout()
+            buttons.addWidget(self.reportButton)
+            buttons.addWidget(closeButton, 1)
+            self.mainLayout.addLayout(buttons)
+        else:
+            self.mainLayout.addWidget(closeButton)
         self.setLayout(self.mainLayout)
         mess_type = mess_type.upper()
         self.setWindowTitle("%s !!" % (mess_type.capitalize()))
@@ -365,6 +401,31 @@ class AdvancedErrorPopUP(QtWidgets.QDialog):
 
     def resizeMe(self):
         self.resize(self.minimumSizeHint())
+
+    def fullText(self):
+        """The whole message as plain text: the header, then the detail."""
+        text = self.lineEdit.toPlainText()
+        header = self._messageShortError.text() if self._short_text_header or not self._has_more else ''
+        if header and QtGui.Qt.mightBeRichText(header):
+            document = QtGui.QTextDocument()
+            document.setHtml(header)
+            header = document.toPlainText()
+        if header and header not in text:
+            text = '%s\n\n%s' % (header, text)
+        return text
+
+    def sendReport(self):
+        """The report button: the application's action gets the whole error."""
+        report = reportAction()
+        if report is None:
+            return
+        try:
+            report[1](self.fullText())
+        except Exception as ex:
+            logMessage('error', str(ex), 'sendReport')
+            QtWidgets.QMessageBox.warning(self, report[0], str(ex))
+            return
+        self.close()
 
     def copyMessage(self):
         """The message on the clipboard as plain text.
