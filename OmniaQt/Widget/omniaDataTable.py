@@ -113,6 +113,8 @@ class OmniaTableView(QtWidgets.QTableView):
         self.computeFilter = OmniaEvent()
         self.computeFilterObj = OmniaEvent()
         self.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        # text shown for a column, by field name (OmniaModel.headersDescription)
+        self.headersDescription = {}
 
     def filetrChange(self, objeFilters):
         filterDict = objeFilters._columnsFilter
@@ -139,6 +141,7 @@ class OmniaTableView(QtWidgets.QTableView):
 
     def populateModel(self):
         self.model = OmniaModel(self.data, self.header)
+        self.model.headersDescription = dict(self.headersDescription)
         self.proxyModel = QtCore.QSortFilterProxyModel()
         self.proxyModel.setSourceModel(self.model)
         self.proxyModel.setSortCaseSensitivity(QtCore.Qt.CaseInsensitive)

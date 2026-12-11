@@ -26,6 +26,7 @@ from PySide6 import QtCore
 from PySide6 import QtWidgets
 #
 import OdooQtUi
+from OdooQtUi import theme
 #
 from OdooQtUi.utils_odoo_conn import constants
 from OdooQtUi.utils_odoo_conn import utils
@@ -254,6 +255,30 @@ def getIconPath(iconName):
 #: The message types that may close by themselves; an error always waits for Close.
 AUTO_CLOSE_TYPES = ('INFO', 'WARNING')
 
+#: The application's "send a report" action for its errors: (label, callable),
+#: or None. See setReportAction.
+_reportAction = None
+
+
+def setReportAction(action, label='Send report'):
+    """Give the error dialogs of the application a button that reports the error.
+
+    :action a callable that takes the error as plain text (the header, then the
+            detail) and returns at once, as when it starts another program; an
+            exception it raises is shown to the user. None removes the button.
+    :label  the button's text
+
+    Only an ERROR gets the button. OdooQtUi itself sends nothing anywhere: what
+    a report is, and where it goes, is the application's.
+    """
+    global _reportAction
+    _reportAction = (label, action) if action is not None else None
+
+
+def reportAction():
+    """(label, callable) set by setReportAction, or None."""
+    return _reportAction
+
 
 class AdvancedErrorPopUP(QtWidgets.QDialog):
 
@@ -268,6 +293,8 @@ class AdvancedErrorPopUP(QtWidgets.QDialog):
         milliseconds, unless the user opens More or copies the message first.
         Ignored for an ERROR."""
         QtWidgets.QDialog.__init__(self, parent)
+        # The colours come from the theme, so an application can have its own.
+        styles = theme.popupStyleSheets(mess_type)
         self.mainLayout = QtWidgets.QVBoxLayout(self)
         top_widget = QtWidgets.QWidget()
         hlay = QtWidgets.QHBoxLayout(top_widget)
@@ -291,7 +318,7 @@ class AdvancedErrorPopUP(QtWidgets.QDialog):
         if self._has_more:
             hlay.addStretch(1)
             hlay.addWidget(more_button)
-            more_button.setStyleSheet('background-color:white;')
+            more_button.setStyleSheet(styles['button'])
             messageShortError.setText(messageBody[:SHORT_TEXT_LIMIT] + '...')
             # Only beside More: a message short enough to be read whole is
             # copied with Ctrl+C, and a button for it would be noise.
@@ -304,7 +331,7 @@ class AdvancedErrorPopUP(QtWidgets.QDialog):
                 # with no icon theme, the button says what it does instead.
                 copy_button.setText('Copy')
             copy_button.setToolTip('Copy the whole message (Ctrl+C)')
-            copy_button.setStyleSheet('background-color:white;')
+            copy_button.setStyleSheet(styles['button'])
             copy_button.clicked.connect(self.copyMessage)
             hlay.addWidget(copy_button)
         else:
@@ -319,22 +346,27 @@ class AdvancedErrorPopUP(QtWidgets.QDialog):
         closeButton = QtWidgets.QPushButton("Close")
         closeButton.clicked.connect(self.close)
         closeButton.setFocus()
+        self.reportButton = None
+        report = reportAction()
+        if report is not None and mess_type.upper() == 'ERROR':
+            self.reportButton = QtWidgets.QPushButton(report[0])
+            self.reportButton.setStyleSheet(styles['button'])
+            self.reportButton.clicked.connect(self.sendReport)
         self.mainLayout.addWidget(top_widget)
         self.mainLayout.addWidget(self.lineEdit)
-        self.mainLayout.addWidget(closeButton)
+        if self.reportButton is not None:
+            buttons = QtWidgets.QHBoxLayout()
+            buttons.addWidget(self.reportButton)
+            buttons.addWidget(closeButton, 1)
+            self.mainLayout.addLayout(buttons)
+        else:
+            self.mainLayout.addWidget(closeButton)
         self.setLayout(self.mainLayout)
-        color = 'white'
         mess_type = mess_type.upper()
-        if mess_type == 'ERROR':
-            color = '#f44336'
-        elif mess_type == 'WARNING':
-            color = '#ffb600'
-        elif mess_type == 'INFO':
-            color = '#5bd3ff'
         self.setWindowTitle("%s !!" % (mess_type.capitalize()))
-        self.setStyleSheet('background-color:%r;' % (color))
-        self.lineEdit.setStyleSheet('background-color:white;')
-        closeButton.setStyleSheet('background-color:white;')
+        self.setStyleSheet(styles['dialog'])
+        self.lineEdit.setStyleSheet(styles['surface'])
+        closeButton.setStyleSheet(styles['button'])
         messageShortError.setStyleSheet('font-weight: bold; padding: 12px;')
         self.setMinimumWidth(450)
         self.setMaximumSize(1200, 250)
@@ -369,6 +401,31 @@ class AdvancedErrorPopUP(QtWidgets.QDialog):
 
     def resizeMe(self):
         self.resize(self.minimumSizeHint())
+
+    def fullText(self):
+        """The whole message as plain text: the header, then the detail."""
+        text = self.lineEdit.toPlainText()
+        header = self._messageShortError.text() if self._short_text_header or not self._has_more else ''
+        if header and QtGui.Qt.mightBeRichText(header):
+            document = QtGui.QTextDocument()
+            document.setHtml(header)
+            header = document.toPlainText()
+        if header and header not in text:
+            text = '%s\n\n%s' % (header, text)
+        return text
+
+    def sendReport(self):
+        """The report button: the application's action gets the whole error."""
+        report = reportAction()
+        if report is None:
+            return
+        try:
+            report[1](self.fullText())
+        except Exception as ex:
+            logMessage('error', str(ex), 'sendReport')
+            QtWidgets.QMessageBox.warning(self, report[0], str(ex))
+            return
+        self.close()
 
     def copyMessage(self):
         """The message on the clipboard as plain text.
