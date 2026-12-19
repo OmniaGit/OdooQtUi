@@ -24,7 +24,9 @@ library, and a customer could not change it at all. Here they are named once:
     required       a field the server will refuse without
     danger / ok    a refusal and an agreement
     accent         the one thing on a form that should catch the eye
-    selection      the row the user is on
+    selection      the alternate rows of a list, and the row chosen in some
+    selected_row / on_selected_row   the rows selected in a list: fainter than
+                   the red of the logo, which read as an error (2026-12-19)
     popup_*        the message dialog (AdvancedErrorPopUP): its banner by kind
                    (popup_error, popup_warning, popup_info, popup_other), the
                    text on the banner (popup_on_banner), the box of the detail
@@ -76,6 +78,8 @@ DEFAULT = {
     'ok': '#2e7d32',
     'accent': '#00a09d',
     'selection': '#ddedf0',
+    'selected_row': '#f8c9c9',
+    'on_selected_row': '#111827',
     # The message dialog, as OmniaSolutions and CoreBom have always shown it.
     # Empty: no colour of its own, the one of the Qt style is used.
     'popup_error': '#f44336',
@@ -98,8 +102,8 @@ QWidget:disabled { color: $disabled; }
 QDialog, QMainWindow { background-color: $background; }
 QToolTip { background-color: $surface; color: $text; border: 1px solid $border; }
 QTreeView, QTableWidget, QListWidget { alternate-background-color: $selection;
-                                       selection-background-color: $primary;
-                                       selection-color: $on_primary; }
+                                       selection-background-color: $selected_row;
+                                       selection-color: $on_selected_row; }
 QHeaderView::section { background-color: $background; color: $text;
                        border: none; border-bottom: 1px solid $border;
                        padding: 4px; }
