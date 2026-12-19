@@ -109,6 +109,10 @@ class Stylesheets(unittest.TestCase):
         theme.load({'disabled': '#aaaaaa'})
         self.assertIn('QWidget:disabled { color: #aaaaaa; }', theme.stylesheet())
 
+    def test_a_row_selected_is_not_the_red_of_an_error(self):
+        self.assertIn('selection-background-color: %s;' % theme.DEFAULT['selected_row'], theme.stylesheet())
+        self.assertNotIn('selection-background-color: %s;' % theme.DEFAULT['primary'], theme.stylesheet())
+
     def test_a_name_nobody_defined_is_left_as_it_is(self):
         self.assertEqual(theme.style('a { color: $nothing; }'),
                          'a { color: $nothing; }')
